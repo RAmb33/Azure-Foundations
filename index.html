@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure & Cloud Foundations — Session 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f1923;--paper:#f7f8fa;--card:#fff;
+  --muted:#64748b;--muted2:#94a3b8;--border:#e2e8f0;--border2:#cbd5e1;
+  --az:#0078d4;--az-bg:#e6f2ff;--az-d:#005a9e;--az-l:#60b4ff;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-l:#86efac;
+  --amber:#d97706;--amber-bg:#fffbeb;--amber-l:#fde68a;
+  --purple:#7c3aed;--purple-bg:#f5f3ff;--purple-l:#c4b5fd;
+  --teal:#0ea5e9;--teal-bg:#f0f9ff;
+  --red:#dc2626;--red-bg:#fef2f2;
+  --slate:#1e293b;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.05);
+  --r:8px;--rl:12px;
+  --font:'Inter',system-ui,sans-serif;
+  --display:'Syne',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--paper);color:var(--ink);font-size:14px;line-height:1.7;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{width:248px;flex-shrink:0;background:var(--slate);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin}
+.sb-head{padding:1.25rem 1rem;border-bottom:1px solid #334155}
+.sb-logo{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sb-icon{width:34px;height:34px;background:var(--az);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sb-name{font-size:14px;font-weight:700;color:#f1f5f9;line-height:1.2}
+.sb-sub{font-size:11px;color:#64748b;margin-top:2px}
+.sb-nav{padding:.5rem 0;flex:1}
+.sb-grp{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#475569;padding:.5rem 1rem .25rem}
+.sb-item{display:flex;align-items:center;gap:9px;padding:7px 1rem;cursor:pointer;font-size:12.5px;color:#94a3b8;border-left:2px solid transparent;transition:all .13s;text-decoration:none}
+.sb-item:hover{background:#0f172a;color:#e2e8f0}
+.sb-item.active{background:#1e3a5f;color:#60b4ff;border-left-color:var(--az);font-weight:500}
+.sb-num{width:18px;height:18px;border-radius:50%;border:1px solid #334155;color:#475569;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-item.active .sb-num{background:var(--az);color:#fff;border-color:var(--az)}
+.sb-foot{padding:.75rem 1rem;border-top:1px solid #334155;margin-top:auto}
+.prog-row{display:flex;justify-content:space-between;font-size:11px;color:#475569;margin-bottom:5px}
+.prog-bar{height:3px;background:#334155;border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--az);border-radius:2px;transition:width .4s;width:0%}
+.timer-lbl{font-size:11px;color:#475569;margin-top:8px;text-align:center;font-family:var(--mono)}
+
+/* ── MOB NAV ── */
+.mob-nav{display:none;overflow-x:auto;background:var(--slate);border-bottom:1px solid #334155;padding:0 1rem;position:sticky;top:0;z-index:50}
+@media(max-width:720px){.mob-nav{display:flex}.sidebar{display:none}.main-pad{padding:1.25rem 1rem 3rem}.hero{padding:2rem 1.25rem}}
+.mob-tab{font-size:11.5px;padding:10px 12px;white-space:nowrap;color:#64748b;cursor:pointer;border-bottom:2px solid transparent;flex-shrink:0;transition:all .15s}
+.mob-tab.active{color:#60b4ff;border-bottom-color:var(--az)}
+
+/* ── MAIN ── */
+.main{flex:1;min-width:0}
+
+/* ── HERO ── */
+.hero{background:var(--slate);padding:2.75rem 3.5rem 2.25rem;border-bottom:1px solid #1e293b;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-60px;top:-60px;width:280px;height:280px;background:radial-gradient(circle,#0078d418 0%,transparent 70%);pointer-events:none}
+.hero-kicker{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--az-l);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.hero-kicker::before{content:"";width:20px;height:1.5px;background:var(--az-l)}
+.hero-h1{font-family:var(--display);font-size:34px;font-weight:800;color:#f1f5f9;line-height:1.1;margin-bottom:8px}
+.hero-h1 em{font-style:normal;color:var(--az-l)}
+.hero-desc{font-size:14px;color:#94a3b8;max-width:560px;line-height:1.8;margin-bottom:1.25rem}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px}
+.hero-chip{font-size:11.5px;padding:4px 12px;border-radius:20px;background:#ffffff12;color:#94a3b8;border:1px solid #334155}
+
+/* ── CONTENT ── */
+.main-pad{padding:0 3.5rem 5rem}
+.cmax{max-width:880px;margin:0 auto}
+section{padding-top:2.75rem;scroll-margin-top:20px}
+.sec-eyebrow{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--az);margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.sec-eyebrow span{font-size:10px;padding:2px 8px;border-radius:3px}
+.sec-title{font-family:var(--display);font-size:24px;font-weight:800;color:var(--ink);margin-bottom:.4rem;line-height:1.2}
+.sec-sub{font-size:13.5px;color:var(--muted);max-width:680px;line-height:1.8;margin-bottom:1.5rem}
+.divider{height:1px;background:var(--border);margin:2.5rem 0}
+h3{font-size:15px;font-weight:600;color:var(--ink);margin:1.5rem 0 .6rem;display:flex;align-items:center;gap:8px}
+p{font-size:13.5px;color:var(--muted);line-height:1.8;margin-bottom:10px}
+code{font-family:var(--mono);font-size:12px;background:var(--paper);padding:1px 6px;border-radius:3px;color:var(--az-d);border:1px solid var(--border2)}
+strong{color:var(--ink);font-weight:500}
+
+/* ── CALLOUTS ── */
+.callout{border-radius:var(--r);padding:13px 16px;margin:14px 0;font-size:13px;line-height:1.75;display:flex;gap:12px;border-left:3px solid}
+.co-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.co-body strong{font-weight:600}
+.c-az{background:var(--az-bg);border-color:var(--az);color:#1e40af}
+.c-gr{background:var(--green-bg);border-color:var(--green);color:#14532d}
+.c-am{background:var(--amber-bg);border-color:var(--amber);color:#78350f}
+.c-pu{background:var(--purple-bg);border-color:var(--purple);color:#4c1d95}
+.c-tl{background:var(--teal-bg);border-color:var(--teal);color:#0c4a6e}
+.c-rd{background:var(--red-bg);border-color:var(--red);color:#7f1d1d}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:1rem 1.25rem;box-shadow:var(--sh)}
+.card-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:5px}
+.card-body{font-size:13px;color:var(--muted);line-height:1.75}
+.card-body strong{color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:12px 0}
+@media(max-width:660px){.g2,.g3{grid-template-columns:1fr}}
+.tag{font-size:10.5px;padding:2px 8px;border-radius:4px;display:inline-block;margin:2px 2px 0 0;font-weight:500}
+.t-az{background:var(--az-bg);color:var(--az-d)}
+.t-gr{background:var(--green-bg);color:var(--green)}
+.t-am{background:var(--amber-bg);color:var(--amber)}
+.t-pu{background:var(--purple-bg);color:var(--purple)}
+
+/* ── ANALOGY BLOCK ── */
+.analogy{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:14px 0;border-radius:var(--rl);overflow:hidden;border:1px solid var(--border)}
+@media(max-width:560px){.analogy{grid-template-columns:1fr}}
+.an-real{padding:1rem 1.25rem;background:var(--amber-bg);border-right:1px solid var(--amber-l)}
+.an-cloud{padding:1rem 1.25rem;background:var(--az-bg)}
+.an-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.an-real .an-label{color:var(--amber)}
+.an-cloud .an-label{color:var(--az-d)}
+.an-text{font-size:13px;line-height:1.7;color:var(--muted)}
+.an-text strong{color:var(--ink)}
+
+/* ── SERVICE MODEL CARDS ── */
+.model-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:1rem 1.25rem;border-top:3px solid;box-shadow:var(--sh)}
+.model-title{font-size:16px;font-weight:700;margin-bottom:2px}
+.model-full{font-size:11px;color:var(--muted);margin-bottom:10px;font-family:var(--mono)}
+.model-you{font-size:12px;color:var(--green);font-weight:600;margin-bottom:2px}
+.model-prov{font-size:12px;color:var(--az-d);font-weight:600;margin-bottom:10px}
+.model-body{font-size:12.5px;color:var(--muted);line-height:1.65}
+.model-body strong{color:var(--ink)}
+.model-examples{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+
+/* ── DIAGRAM ── */
+.diag{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem;margin:14px 0;overflow-x:auto;box-shadow:var(--sh)}
+.diag-lbl{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:.75rem}
+
+/* ── TERMINOLOGY ── */
+.term-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+@media(max-width:660px){.term-grid{grid-template-columns:1fr}}
+.term-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:1rem 1.25rem;box-shadow:var(--sh)}
+.tc-word{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.tc-badge{font-size:10px;padding:1px 7px;border-radius:3px;font-weight:600;margin-bottom:8px;display:inline-block}
+.tc-def{font-size:12.5px;color:var(--muted);line-height:1.65;margin-bottom:6px}
+.tc-def strong{color:var(--ink)}
+.tc-analogy{font-size:11.5px;color:var(--az-d);font-style:italic;padding:6px 10px;background:var(--az-bg);border-radius:var(--r)}
+
+/* ── AZURE SERVICES ── */
+.az-svc{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:1rem 1.25rem;display:flex;gap:14px;align-items:flex-start;box-shadow:var(--sh);margin-bottom:10px}
+.az-svc-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.az-svc-name{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.az-svc-cat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.az-svc-desc{font-size:12.5px;color:var(--muted);line-height:1.65}
+.az-svc-desc strong{color:var(--ink)}
+.az-svc-aws{font-size:11px;color:var(--muted2);margin-top:6px;font-style:italic}
+
+/* ── SETUP STEPS ── */
+.setup-step{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:1rem 1.25rem;margin-bottom:10px;display:flex;gap:14px;box-shadow:var(--sh)}
+.ss-num{width:30px;height:30px;border-radius:50%;background:var(--az-bg);border:2px solid var(--az);color:var(--az);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.ss-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.ss-desc{font-size:13px;color:var(--muted);line-height:1.7}
+.ss-desc strong{color:var(--ink)}
+.ss-cmd{margin-top:8px;background:var(--slate);border-radius:var(--r);padding:10px 14px;font-family:var(--mono);font-size:11.5px;color:#e2e8f0;overflow-x:auto}
+.ss-cmd .g{color:#86efac}.ss-cmd .cm{color:#64748b;font-style:italic}.ss-cmd .bl{color:#93c5fd}
+
+/* ── TIMELINE ── */
+.timeline{display:flex;flex-direction:column;gap:0;margin:14px 0}
+.tl-item{display:flex;gap:14px;padding-bottom:16px;position:relative}
+.tl-item:not(:last-child)::before{content:"";position:absolute;left:14px;top:30px;bottom:0;width:1px;background:var(--border)}
+.tl-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;border:2px solid var(--az);background:var(--az-bg);color:var(--az);font-weight:700}
+.tl-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px;padding-top:4px}
+.tl-desc{font-size:13px;color:var(--muted);line-height:1.65}
+.tl-desc strong{color:var(--ink)}
+
+/* ── MAPPING TABLE ── */
+.map-table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
+.map-table th{font-size:10.5px;font-weight:600;text-align:left;padding:8px 12px;background:var(--slate);color:#e2e8f0;border-bottom:2px solid var(--border)}
+.map-table td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.map-table td:first-child{color:var(--muted);font-weight:500}
+.map-table td:nth-child(2){font-weight:500;color:var(--amber)}
+.map-table td:nth-child(3){color:var(--az-d);font-weight:500}
+.map-table td:last-child{color:var(--muted)}
+.map-table tr:hover td{background:#fafaf8}
+
+/* ── QUIZ ── */
+.quiz{background:var(--card);border:1px solid var(--border2);border-radius:var(--rl);padding:1.25rem;margin:14px 0;box-shadow:var(--sh)}
+.quiz-q{font-size:14px;font-weight:500;color:var(--ink);margin-bottom:12px;line-height:1.55;display:flex;gap:10px}
+.qn{color:var(--az);font-family:var(--mono);font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px}
+.quiz-opts{display:flex;flex-direction:column;gap:7px}
+.qo{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border-radius:var(--r);border:1px solid var(--border2);background:var(--card);cursor:pointer;text-align:left;font-size:13px;color:var(--ink);transition:all .15s;line-height:1.55}
+.qo:hover:not(:disabled){background:var(--paper)}
+.qo .ql{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted2);min-width:16px;margin-top:1px;flex-shrink:0}
+.qo.correct{background:var(--green-bg);border-color:var(--green-l);color:var(--green)}
+.qo.wrong{background:var(--red-bg);border-color:#fca5a5;color:var(--red)}
+.qexp{background:var(--paper);border-radius:var(--r);padding:12px 14px;margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.7;display:none}
+.qexp strong{color:var(--ink)}
+
+/* ── PROGRESS ── */
+.prog-wrap{padding-top:2rem;margin-bottom:.5rem}
+.ps-row{display:flex;gap:5px}
+.ps{height:4px;flex:1;border-radius:2px;background:var(--border);transition:background .3s;cursor:pointer}
+.ps.done{background:var(--green)}
+.ps.active{background:var(--az)}
+.ps-info{font-size:11px;color:var(--muted2);margin-top:5px;text-align:right}
+
+/* ── SESSION CLOCK ── */
+.session-clock{background:var(--slate);border-radius:var(--rl);padding:.75rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:14px}
+.clock-time{font-family:var(--display);font-size:24px;font-weight:800;color:#60b4ff;cursor:pointer;min-width:72px}
+.clock-meta{font-size:13px;color:#94a3b8}
+.clock-meta strong{color:#e2e8f0}
+.clock-btn{margin-left:auto;padding:5px 14px;border-radius:20px;border:1px solid #334155;background:transparent;color:#94a3b8;cursor:pointer;font-size:12px;transition:all .15s}
+.clock-btn:hover{background:#1e293b;color:#e2e8f0}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ── SIDEBAR ── -->
+<nav class="sidebar">
+  <div class="sb-head">
+    <div class="sb-logo">
+      <div class="sb-icon">☁️</div>
+      <div><div class="sb-name">Azure Foundations</div><div class="sb-sub">Session 1 · 60 minutes</div></div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-grp">Part 1 — Cloud Concepts</div>
+    <a class="sb-item active" href="#s1"><div class="sb-num">1</div>Why cloud?</a>
+    <a class="sb-item" href="#s2"><div class="sb-num">2</div>Service models</a>
+    <a class="sb-item" href="#s3"><div class="sb-num">3</div>Key terminology</a>
+    <div class="sb-grp">Part 2 — Azure</div>
+    <a class="sb-item" href="#s4"><div class="sb-num">4</div>Azure overview</a>
+    <a class="sb-item" href="#s5"><div class="sb-num">5</div>Core services</a>
+    <a class="sb-item" href="#s6"><div class="sb-num">6</div>Account setup</a>
+    <div class="sb-grp">Wrap-up</div>
+    <a class="sb-item" href="#s7"><div class="sb-num">7</div>Quiz & next steps</a>
+  </div>
+  <div class="sb-foot">
+    <div class="prog-row"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="pfill"></div></div>
+    <div class="timer-lbl" id="timer-sb">⏱ 00:00</div>
+  </div>
+</nav>
+
+<!-- ── MOBILE NAV ── -->
+<div class="mob-nav" id="mob-nav">
+  <div class="mob-tab active" onclick="location.href='#s1'">1·Why</div>
+  <div class="mob-tab" onclick="location.href='#s2'">2·Models</div>
+  <div class="mob-tab" onclick="location.href='#s3'">3·Terms</div>
+  <div class="mob-tab" onclick="location.href='#s4'">4·Azure</div>
+  <div class="mob-tab" onclick="location.href='#s5'">5·Services</div>
+  <div class="mob-tab" onclick="location.href='#s6'">6·Setup</div>
+  <div class="mob-tab" onclick="location.href='#s7'">7·Quiz</div>
+</div>
+
+<div class="main">
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-kicker">Session 1 · 60 minutes · Complete beginner</div>
+  <div class="hero-h1">Why Cloud? <em>Azure from Zero</em></div>
+  <div class="hero-desc">A structured 60-minute first session — from why cloud computing was invented, through service models every engineer must know, to the Azure services you'll use daily and a hands-on account setup. Real examples throughout.</div>
+  <div class="hero-chips">
+    <span class="hero-chip">⏱ 60 min session</span>
+    <span class="hero-chip">🎯 Zero prior cloud knowledge</span>
+    <span class="hero-chip">🍕 Pizza analogies included</span>
+    <span class="hero-chip">🔧 Practical account setup</span>
+    <span class="hero-chip">📝 5-question quiz</span>
+  </div>
+</div>
+
+<div class="main-pad">
+<div class="cmax">
+
+<!-- PROGRESS + CLOCK -->
+<div class="prog-wrap">
+  <div class="ps-row" id="ps-row"></div>
+  <div class="ps-info" id="ps-info">0 of 7 sections visited</div>
+</div>
+<div class="session-clock">
+  <div class="clock-time" id="clock" onclick="toggleTimer()" title="Click to start/pause">00:00</div>
+  <div class="clock-meta"><strong>Session Timer</strong><br>Click the time to start · 60 min session</div>
+  <button class="clock-btn" onclick="resetTimer()">Reset</button>
+</div>
+
+<!-- ══════════ S1 WHY CLOUD ══════════ -->
+<section id="s1">
+  <div class="sec-eyebrow"><span style="background:var(--az-bg);color:var(--az-d)">Part 1 · 0–15 min</span></div>
+  <div class="sec-title">Why does cloud computing exist?</div>
+  <div class="sec-sub">Start here — not with Azure, not with services. Start with the problem cloud was built to solve. If you understand the problem, every service you encounter will make immediate sense.</div>
+
+  <h3>🏢 The world before cloud</h3>
+  <p>Imagine you want to launch a food delivery app like Deliveroo. Before cloud, here is what you had to do <em>before writing a single line of code</em>:</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot">1</div>
+      <div><div class="tl-title">Buy physical servers — massive upfront cost</div><div class="tl-desc">Spend £50,000–£200,000 on hardware. Wait 4–8 weeks for delivery. <strong>You must guess how many servers you'll need at peak traffic</strong> — guess too few, your app crashes on launch day; guess too many, you've wasted £100k.</div></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">2</div>
+      <div><div class="tl-title">Build and run a data centre</div><div class="tl-desc">Rent data centre floor space. Pay for 24/7 power, cooling, and physical security. Hire network engineers, sysadmins, and security staff. <strong>All of this before serving a single customer.</strong></div></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">3</div>
+      <div><div class="tl-title">Traffic spikes? You cannot react fast enough</div><div class="tl-desc">Your app goes viral at 8pm on a Friday. Servers are overwhelmed. <strong>You cannot spin up new capacity — the hardware doesn't exist.</strong> App crashes. Customers leave. Next Tuesday at 3am, those same servers sit at 5% usage — you're paying for all of it.</div></div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">4</div>
+      <div><div class="tl-title">Everything you built becomes a liability</div><div class="tl-desc">Servers need patching, replacing, and upgrading constantly. Hardware is obsolete in 3–5 years. Your engineering team spends more time <strong>keeping the lights on</strong> than building the product.</div></div>
+    </div>
+  </div>
+
+  <div class="callout c-az">
+    <div class="co-icon">💡</div>
+    <div class="co-body"><strong>The cloud revolution:</strong> Cloud flips this entirely. Microsoft Azure has 200+ data centres globally. You rent their infrastructure on demand — paying per second — and never buy a physical server again. Your food delivery startup can be live in 20 minutes for £5/month to start.</div>
+  </div>
+
+  <h3>⚡ The 6 reasons cloud changed everything</h3>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">💰 No upfront capital cost (CapEx → OpEx)</div>
+      <div class="card-body">No £100,000 server purchase. Instead, pay £0.10/hour for a virtual machine. Cash stays in the business. <strong>Real example: Airbnb launched on AWS with a credit card. No data centre needed.</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 Scale in minutes, not months</div>
+      <div class="card-body">Your app gets featured on BBC News — traffic spikes 100×. Scale from 2 servers to 200 in 3 minutes. When traffic drops, scale back. <strong>Pay only for the 200 servers while traffic was high.</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌍 Go global instantly</div>
+      <div class="card-body">Azure has regions in UK, Europe, USA, India, Asia. Deploy your app near your users with a few clicks. <strong>No negotiating data centre contracts in 5 countries.</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔒 Enterprise security out of the box</div>
+      <div class="card-body">Microsoft spends $3.5 billion/year on cloud security. Physical building security, DDoS protection, compliance (GDPR, ISO) — <strong>a two-person startup gets the same physical security as Barclays Bank.</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚙️ Stop managing hardware</div>
+      <div class="card-body">Azure patches the physical servers, replaces failed disks, maintains the network. <strong>Engineering time shifts from keeping lights on → shipping product.</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-title">💡 Pay only for what you use</div>
+      <div class="card-body">A VM costs money only while running. Stop it, stop paying. Run a batch job for 2 hours at 3am — pay for 2 hours. <strong>This is why startups can afford infrastructure that would cost millions to own.</strong></div>
+    </div>
+  </div>
+
+  <div class="callout c-am">
+    <div class="co-icon">🏠</div>
+    <div class="co-body"><strong>The hotel analogy — buying vs renting:</strong> Buying physical servers = buying a house. High upfront cost, you own it, you maintain it, you're stuck with it when your needs change. Cloud = staying in a hotel. Pay only for the nights you stay. No maintenance. Upgrade to a bigger room any time. Leave when you're done. For a business, this flexibility is transformational.</div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ══════════ S2 SERVICE MODELS ══════════ -->
+<section id="s2">
+  <div class="sec-eyebrow"><span style="background:var(--az-bg);color:var(--az-d)">Part 1 · 15–30 min</span></div>
+  <div class="sec-title">Cloud service models — IaaS, PaaS, SaaS, FaaS</div>
+  <div class="sec-sub">This is the most important framework in cloud. Every Azure service fits into one of these four categories. Know these cold — every cloud interview, every Azure exam, every architecture discussion starts here.</div>
+
+  <h3>🍕 The pizza analogy — understanding service models</h3>
+  <div class="callout c-tl">
+    <div class="co-icon">🍕</div>
+    <div class="co-body"><strong>Think of building a pizza restaurant.</strong> You need: a building, kitchen, oven, ingredients, a recipe, staff, and marketing. The question is — how much of that stack do <em>you</em> manage versus someone else managing it for you? That's exactly what cloud service models decide. The more managed, the less control — but the less work.</div>
+  </div>
+
+  <div class="diag">
+    <div class="diag-lbl">Shared responsibility model — what YOU manage vs what Azure manages</div>
+    <svg width="100%" viewBox="0 0 740 290" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>Cloud service models responsibility diagram</title>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.8" stroke-linecap="round"/></marker></defs>
+      <!-- Row labels -->
+      <text x="8" y="44" font-size="9" fill="#94a3b8" font-family="system-ui" dominant-baseline="central">Applications</text>
+      <text x="8" y="84" font-size="9" fill="#94a3b8" font-family="system-ui" dominant-baseline="central">Data</text>
+      <text x="8" y="124" font-size="9" fill="#94a3b8" font-family="system-ui" dominant-baseline="central">Runtime</text>
+      <text x="8" y="164" font-size="9" fill="#94a3b8" font-family="system-ui" dominant-baseline="central">OS</text>
+      <text x="8" y="204" font-size="9" fill="#94a3b8" font-family="system-ui" dominant-baseline="central">Virtualisation</text>
+      <text x="8" y="244" font-size="9" fill="#94a3b8" font-family="system-ui" dominant-baseline="central">Hardware</text>
+      <!-- ON-PREM -->
+      <text x="145" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b" font-family="system-ui">On-Premises</text>
+      <rect x="98" y="26" width="94" height="32" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.7"/><text x="145" y="44" text-anchor="middle" font-size="9.5" fill="#334155" font-family="system-ui" dominant-baseline="central">You manage</text>
+      <rect x="98" y="64" width="94" height="32" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.7"/><text x="145" y="82" text-anchor="middle" font-size="9.5" fill="#334155" font-family="system-ui" dominant-baseline="central">You manage</text>
+      <rect x="98" y="104" width="94" height="32" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.7"/><text x="145" y="122" text-anchor="middle" font-size="9.5" fill="#334155" font-family="system-ui" dominant-baseline="central">You manage</text>
+      <rect x="98" y="144" width="94" height="32" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.7"/><text x="145" y="162" text-anchor="middle" font-size="9.5" fill="#334155" font-family="system-ui" dominant-baseline="central">You manage</text>
+      <rect x="98" y="184" width="94" height="32" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.7"/><text x="145" y="202" text-anchor="middle" font-size="9.5" fill="#334155" font-family="system-ui" dominant-baseline="central">You manage</text>
+      <rect x="98" y="224" width="94" height="32" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.7"/><text x="145" y="242" text-anchor="middle" font-size="9.5" fill="#334155" font-family="system-ui" dominant-baseline="central">You manage</text>
+      <!-- IaaS -->
+      <text x="310" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#0078d4" font-family="system-ui">IaaS</text>
+      <rect x="263" y="26" width="94" height="32" rx="5" fill="#e6f2ff" stroke="#0078d4" stroke-width="0.7"/><text x="310" y="44" text-anchor="middle" font-size="9.5" fill="#005a9e" font-family="system-ui" dominant-baseline="central">You manage</text>
+      <rect x="263" y="64" width="94" height="32" rx="5" fill="#e6f2ff" stroke="#0078d4" stroke-width="0.7"/><text x="310" y="82" text-anchor="middle" font-size="9.5" fill="#005a9e" font-family="system-ui" dominant-baseline="central">You manage</text>
+      <rect x="263" y="104" width="94" height="32" rx="5" fill="#e6f2ff" stroke="#0078d4" stroke-width="0.7"/><text x="310" y="122" text-anchor="middle" font-size="9.5" fill="#005a9e" font-family="system-ui" dominant-baseline="central">You manage</text>
+      <rect x="263" y="144" width="94" height="32" rx="5" fill="#e6f2ff" stroke="#0078d4" stroke-width="0.7"/><text x="310" y="162" text-anchor="middle" font-size="9.5" fill="#005a9e" font-family="system-ui" dominant-baseline="central">You manage</text>
+      <rect x="263" y="184" width="94" height="32" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="0.7"/><text x="310" y="202" text-anchor="middle" font-size="9.5" fill="#0078d4" font-family="system-ui" dominant-baseline="central">Azure manages</text>
+      <rect x="263" y="224" width="94" height="32" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="0.7"/><text x="310" y="242" text-anchor="middle" font-size="9.5" fill="#0078d4" font-family="system-ui" dominant-baseline="central">Azure manages</text>
+      <!-- PaaS -->
+      <text x="475" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed" font-family="system-ui">PaaS</text>
+      <rect x="428" y="26" width="94" height="32" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="0.7"/><text x="475" y="44" text-anchor="middle" font-size="9.5" fill="#5b21b6" font-family="system-ui" dominant-baseline="central">You manage</text>
+      <rect x="428" y="64" width="94" height="32" rx="5" fill="#f5f3ff" stroke="#7c3aed" stroke-width="0.7"/><text x="475" y="82" text-anchor="middle" font-size="9.5" fill="#5b21b6" font-family="system-ui" dominant-baseline="central">You manage</text>
+      <rect x="428" y="104" width="94" height="32" rx="5" fill="#ede9fe" stroke="#c4b5fd" stroke-width="0.7"/><text x="475" y="122" text-anchor="middle" font-size="9.5" fill="#7c3aed" font-family="system-ui" dominant-baseline="central">Azure manages</text>
+      <rect x="428" y="144" width="94" height="32" rx="5" fill="#ede9fe" stroke="#c4b5fd" stroke-width="0.7"/><text x="475" y="162" text-anchor="middle" font-size="9.5" fill="#7c3aed" font-family="system-ui" dominant-baseline="central">Azure manages</text>
+      <rect x="428" y="184" width="94" height="32" rx="5" fill="#ede9fe" stroke="#c4b5fd" stroke-width="0.7"/><text x="475" y="202" text-anchor="middle" font-size="9.5" fill="#7c3aed" font-family="system-ui" dominant-baseline="central">Azure manages</text>
+      <rect x="428" y="224" width="94" height="32" rx="5" fill="#ede9fe" stroke="#c4b5fd" stroke-width="0.7"/><text x="475" y="242" text-anchor="middle" font-size="9.5" fill="#7c3aed" font-family="system-ui" dominant-baseline="central">Azure manages</text>
+      <!-- SaaS -->
+      <text x="640" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#16a34a" font-family="system-ui">SaaS</text>
+      <rect x="593" y="26" width="94" height="32" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="0.7"/><text x="640" y="44" text-anchor="middle" font-size="9.5" fill="#16a34a" font-family="system-ui" dominant-baseline="central">Azure manages</text>
+      <rect x="593" y="64" width="94" height="32" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="0.7"/><text x="640" y="82" text-anchor="middle" font-size="9.5" fill="#16a34a" font-family="system-ui" dominant-baseline="central">Azure manages</text>
+      <rect x="593" y="104" width="94" height="32" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="0.7"/><text x="640" y="122" text-anchor="middle" font-size="9.5" fill="#16a34a" font-family="system-ui" dominant-baseline="central">Azure manages</text>
+      <rect x="593" y="144" width="94" height="32" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="0.7"/><text x="640" y="162" text-anchor="middle" font-size="9.5" fill="#16a34a" font-family="system-ui" dominant-baseline="central">Azure manages</text>
+      <rect x="593" y="184" width="94" height="32" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="0.7"/><text x="640" y="202" text-anchor="middle" font-size="9.5" fill="#16a34a" font-family="system-ui" dominant-baseline="central">Azure manages</text>
+      <rect x="593" y="224" width="94" height="32" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="0.7"/><text x="640" y="242" text-anchor="middle" font-size="9.5" fill="#16a34a" font-family="system-ui" dominant-baseline="central">Azure manages</text>
+      <!-- arrows -->
+      <line x1="98" y1="272" x2="8" y2="272" stroke="#94a3b8" stroke-width="0.8" marker-end="url(#arr)"/>
+      <text x="52" y="284" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="system-ui">more control</text>
+      <line x1="642" y1="272" x2="732" y2="272" stroke="#94a3b8" stroke-width="0.8" marker-end="url(#arr)"/>
+      <text x="688" y="284" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="system-ui">more managed</text>
+    </svg>
+  </div>
+
+  <div class="g2" style="margin-top:1.5rem">
+    <div class="model-card" style="border-top-color:var(--az)">
+      <div class="model-title" style="color:var(--az)">IaaS</div>
+      <div class="model-full">Infrastructure as a Service</div>
+      <div class="model-you">✓ You manage: OS, runtime, middleware, apps, data</div>
+      <div class="model-prov">☁ Azure manages: servers, storage, networking, virtualisation</div>
+      <div class="model-body">
+        <strong>🍕 Pizza analogy:</strong> Azure gives you a commercial kitchen (the raw hardware). You bring your own oven, ingredients, and recipe. You have full control — but full responsibility.<br><br>
+        <strong>When to use:</strong> You need full OS control. Running legacy apps. Lift-and-shift migrations from your old data centre to cloud without rewriting anything.<br><br>
+        <strong>Real example:</strong> A Windows Server VM running an old .NET app, a Jenkins CI build agent, a developer workstation in the cloud.
+      </div>
+      <div class="model-examples"><span class="tag t-az">Azure VMs</span><span class="tag t-az">Virtual Network</span><span class="tag t-az">Managed Disks</span></div>
+    </div>
+    <div class="model-card" style="border-top-color:var(--purple)">
+      <div class="model-title" style="color:var(--purple)">PaaS</div>
+      <div class="model-full">Platform as a Service</div>
+      <div class="model-you">✓ You manage: your application code and data only</div>
+      <div class="model-prov">☁ Azure manages: OS, runtime, scaling, patching, servers, networking</div>
+      <div class="model-body">
+        <strong>🍕 Pizza analogy:</strong> Azure gives you a fully equipped kitchen with a head chef. You just bring your recipe (your code) and cook. You focus on the food, not the kitchen maintenance.<br><br>
+        <strong>When to use:</strong> Building new web apps, APIs, databases. You want to focus entirely on code, not OS management. The most common choice for modern applications.<br><br>
+        <strong>Real example:</strong> Deploying the retail app's API to Azure App Service — you push code, Azure handles everything else.
+      </div>
+      <div class="model-examples"><span class="tag t-pu">App Service</span><span class="tag t-pu">Azure SQL DB</span><span class="tag t-pu">AKS</span></div>
+    </div>
+    <div class="model-card" style="border-top-color:var(--green)">
+      <div class="model-title" style="color:var(--green)">SaaS</div>
+      <div class="model-full">Software as a Service</div>
+      <div class="model-you">✓ You manage: your own data and configuration only</div>
+      <div class="model-prov">☁ Azure manages: everything — app, runtime, OS, hardware, updates</div>
+      <div class="model-body">
+        <strong>🍕 Pizza analogy:</strong> You order pizza delivery. You do nothing — just consume the finished product. No kitchen, no cooking, no cleaning.<br><br>
+        <strong>When to use:</strong> Off-the-shelf software you use but don't build. Email, project management, CRM. You're a consumer, not a developer of the software.<br><br>
+        <strong>Real example:</strong> Your company's Microsoft 365, Slack, Gmail, Salesforce, GitHub — all SaaS.
+      </div>
+      <div class="model-examples"><span class="tag t-gr">Microsoft 365</span><span class="tag t-gr">GitHub</span><span class="tag t-gr">Salesforce</span></div>
+    </div>
+    <div class="model-card" style="border-top-color:var(--amber)">
+      <div class="model-title" style="color:var(--amber)">FaaS / Serverless</div>
+      <div class="model-full">Function as a Service</div>
+      <div class="model-you">✓ You manage: individual function code only</div>
+      <div class="model-prov">☁ Azure manages: everything + billing per execution (not per hour)</div>
+      <div class="model-body">
+        <strong>🍕 Pizza analogy:</strong> You have a chef on call who charges per meal cooked. No meal = zero charge. Chef appears instantly when needed, disappears when done. No retainer.<br><br>
+        <strong>When to use:</strong> Event-driven, intermittent workloads. An image resizer that fires when someone uploads a photo. A notification sender triggered by a database change. Pay per invocation — not per server running idle.<br><br>
+        <strong>Real example:</strong> Azure Function resizes product images when uploaded to Blob Storage in the retail app.
+      </div>
+      <div class="model-examples"><span class="tag t-am">Azure Functions</span><span class="tag t-am">event-driven</span><span class="tag t-am">pay-per-call</span></div>
+    </div>
+  </div>
+
+  <div class="callout c-gr">
+    <div class="co-icon">🎯</div>
+    <div class="co-body"><strong>Real companies mapped to models:</strong><br>
+    <strong>Netflix</strong> → IaaS + PaaS on AWS. They manage the streaming app, cloud manages the servers.<br>
+    <strong>Your company Slack</strong> → SaaS. You just use it — Salesforce manages everything.<br>
+    <strong>A bank's fraud detector</strong> → FaaS. Azure Function triggers on every transaction, runs for milliseconds, charges fractions of a penny.<br>
+    <strong>The retail app</strong> → PaaS. App Service or AKS — you write code, Azure runs it at scale.</div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ══════════ S3 TERMINOLOGY ══════════ -->
+<section id="s3">
+  <div class="sec-eyebrow"><span style="background:var(--az-bg);color:var(--az-d)">Part 1 · 28–38 min</span></div>
+  <div class="sec-title">Key cloud terminology — the vocabulary every engineer must know</div>
+  <div class="sec-sub">Cloud has its own language. These 12 terms appear in every job interview, every Azure exam, and every architecture conversation. Learn these and the rest slots into place.</div>
+
+  <div class="term-grid">
+    <div class="term-card">
+      <div class="tc-word">🌍 Region</div>
+      <div class="tc-badge" style="background:var(--az-bg);color:var(--az-d)">Infrastructure</div>
+      <div class="tc-def">A specific geographic area where Azure has data centres — e.g. <strong>UK South (London)</strong>, <strong>East US</strong>, <strong>West Europe</strong>. Every resource you create lives in a region. Choose the region closest to your users for lowest latency. Azure has 60+ regions globally.</div>
+      <div class="tc-analogy">🏙 Analogy: A city. Your restaurant opens in London — that's your region.</div>
+    </div>
+    <div class="term-card">
+      <div class="tc-word">🏢 Availability Zone</div>
+      <div class="tc-badge" style="background:var(--az-bg);color:var(--az-d)">High Availability</div>
+      <div class="tc-def">Within a region, 3+ physically separate data centre buildings — each with independent power, cooling, and networking. Deploy across multiple AZs and your app survives a building fire, flood, or power outage. <strong>This is how you achieve High Availability (HA).</strong></div>
+      <div class="tc-analogy">🏙 Analogy: Your London restaurant has 3 branches in different postcodes. If one floods, the others stay open.</div>
+    </div>
+    <div class="term-card">
+      <div class="tc-word">💳 Subscription</div>
+      <div class="tc-badge" style="background:var(--amber-bg);color:var(--amber)">Billing</div>
+      <div class="tc-def">The billing container in Azure. All resources you create belong to a subscription and their costs accumulate there. Companies have separate subscriptions for Dev, Staging, and Production — keeps costs separated and lets you set independent spending limits.</div>
+      <div class="tc-analogy">💳 Analogy: A credit card account. Everything charged to it appears on one bill.</div>
+    </div>
+    <div class="term-card">
+      <div class="tc-word">📁 Resource Group</div>
+      <div class="tc-badge" style="background:var(--amber-bg);color:var(--amber)">Organisation</div>
+      <div class="tc-def">A logical container that holds related resources. Your web app, database, storage, and networking config all go in one resource group. <strong>Delete the resource group → delete everything inside. No orphaned resources, no surprise bills.</strong> Always name them per project or environment.</div>
+      <div class="tc-analogy">📁 Analogy: A project folder on your desktop. Delete the folder, delete all files.</div>
+    </div>
+    <div class="term-card">
+      <div class="tc-word">🌐 Virtual Network (VNet)</div>
+      <div class="tc-badge" style="background:var(--az-bg);color:var(--az-d)">Networking</div>
+      <div class="tc-def">Your own private, isolated network inside Azure — like having your own private section of the internet. Define IP address ranges, create subnets (public, private, database), and control what can talk to what with Network Security Groups. Nothing gets in or out unless you explicitly allow it.</div>
+      <div class="tc-analogy">🏢 Analogy: Your own private office floor — only your staff can access it. Visitors must be signed in.</div>
+    </div>
+    <div class="term-card">
+      <div class="tc-word">🔐 Entra ID (AAD)</div>
+      <div class="tc-badge" style="background:var(--purple-bg);color:var(--purple)">Identity</div>
+      <div class="tc-def">Azure's identity and access management system (formerly Azure Active Directory). Every user, app, and service authenticates through it. Controls <strong>who</strong> (identity) can do <strong>what</strong> (role) on <strong>which resource</strong>. When you log into portal.azure.com, you're going through Entra ID.</div>
+      <div class="tc-analogy">🏢 Analogy: HR system + building access card system combined into one.</div>
+    </div>
+    <div class="term-card">
+      <div class="tc-word">🏷️ RBAC</div>
+      <div class="tc-badge" style="background:var(--purple-bg);color:var(--purple)">Security</div>
+      <div class="tc-def">Role-Based Access Control. Instead of giving everyone admin access, assign specific roles: <strong>Owner</strong> (full control), <strong>Contributor</strong> (create/modify, no access management), <strong>Reader</strong> (view only). Applied at subscription, resource group, or individual resource level.</div>
+      <div class="tc-analogy">🏥 Analogy: Surgeons access theatres, nurses access wards, receptionists access the front desk only.</div>
+    </div>
+    <div class="term-card">
+      <div class="tc-word">🔑 Managed Identity</div>
+      <div class="tc-badge" style="background:var(--green-bg);color:var(--green)">Security</div>
+      <div class="tc-def">Lets Azure services authenticate to each other without passwords. Your App Service needs to read from Azure Storage — instead of storing a connection string (password in your code), assign a Managed Identity. <strong>Azure handles authentication automatically. No secrets in code. Ever.</strong></div>
+      <div class="tc-analogy">🏢 Analogy: An employee badge — staff get in without remembering a password.</div>
+    </div>
+    <div class="term-card">
+      <div class="tc-word">🔒 Azure Key Vault</div>
+      <div class="tc-badge" style="background:var(--green-bg);color:var(--green)">Security</div>
+      <div class="tc-def">Secure store for secrets, passwords, certificates, and encryption keys. Your app reads the database password from Key Vault at runtime — never hardcoded. Full audit log: who accessed what secret and when. <strong>Rule #1 in cloud: no passwords in source code. Key Vault is how you enforce that.</strong></div>
+      <div class="tc-analogy">🏦 Analogy: A bank safety deposit box for your application's sensitive credentials.</div>
+    </div>
+    <div class="term-card">
+      <div class="tc-word">📊 Elasticity vs Scalability</div>
+      <div class="tc-badge" style="background:var(--teal-bg);color:var(--teal)">Core concept</div>
+      <div class="tc-def"><strong>Scalability</strong> = ability to handle more load (scale out = add VMs; scale up = use bigger VMs). <strong>Elasticity</strong> = ability to scale automatically AND release resources when no longer needed. Cloud is both. Your old data centre was neither.</div>
+      <div class="tc-analogy">🎈 Elasticity = a rubber band. Stretches when pulled, returns when released. You only pay for what you stretch.</div>
+    </div>
+    <div class="term-card">
+      <div class="tc-word">📏 SLA & Uptime</div>
+      <div class="tc-badge" style="background:var(--teal-bg);color:var(--teal)">Operations</div>
+      <div class="tc-def">Service Level Agreement — Azure's uptime guarantee per service. Azure VMs: 99.9% SLA = 8.7 hours/year downtime allowed. Azure App Service: 99.95%. Multi-AZ deployments: 99.99% = 52 minutes/year. <strong>The more resilient your architecture, the higher the effective SLA.</strong></div>
+      <div class="tc-analogy">✈ Analogy: An airline's on-time guarantee. 99.9% means 1 in 1000 flights delayed. 99.99% means 1 in 10,000.</div>
+    </div>
+    <div class="term-card">
+      <div class="tc-word">🏗️ Infrastructure as Code</div>
+      <div class="tc-badge" style="background:var(--amber-bg);color:var(--amber)">DevOps</div>
+      <div class="tc-def">Instead of clicking in the Azure portal to create resources, you write code that describes the infrastructure. Azure-native: <strong>Bicep</strong> or <strong>ARM Templates</strong>. Cloud-agnostic: <strong>Terraform</strong> (works on AWS, Azure, GCP). Version-controlled, reviewable in PRs, repeatable, auditable.</div>
+      <div class="tc-analogy">📐 Analogy: Architectural blueprints vs building by hand. Blueprints let anyone reproduce the same building exactly.</div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ══════════ S4 AZURE OVERVIEW ══════════ -->
+<section id="s4">
+  <div class="sec-eyebrow"><span style="background:var(--az-bg);color:var(--az-d)">Part 2 · 38–44 min</span></div>
+  <div class="sec-title">Azure — Microsoft's cloud platform</div>
+  <div class="sec-sub">Now that you understand cloud fundamentals, let's zoom into Azure specifically. Since you know AWS, this section shows you how Azure maps to what you already know — so you're not starting from zero.</div>
+
+  <h3>☁️ The big three cloud providers</h3>
+  <div class="g3">
+    <div class="card" style="border-top:3px solid var(--az)">
+      <div class="card-title" style="color:var(--az)">Microsoft Azure — 23% share</div>
+      <div class="card-body"><strong>Strength:</strong> Enterprise, hybrid cloud, Microsoft ecosystem. Best for organisations already using Windows Server, Active Directory, SQL Server, Microsoft 365.<br><br><strong>UK job market:</strong> Dominant in enterprise, financial services, government. Azure skills command premium rates in contracting.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--amber)">
+      <div class="card-title" style="color:var(--amber)">Amazon AWS — 32% share</div>
+      <div class="card-body"><strong>Strength:</strong> Broadest service catalogue, largest ecosystem. Best for startups and tech companies building greenfield products.<br><br><strong>You already know this</strong> — your retail app runs on AWS ECS. Every concept here has a direct Azure equivalent. This session maps them explicitly.</div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green)">
+      <div class="card-title" style="color:var(--green)">Google Cloud — 12% share</div>
+      <div class="card-body"><strong>Strength:</strong> Data analytics, machine learning, BigQuery. Google invented Kubernetes and open-sourced it.<br><br><strong>When relevant:</strong> Data engineering and ML roles increasingly ask for GCP. For DevOps and cloud engineering, AWS and Azure dominate the UK job market.</div>
+    </div>
+  </div>
+
+  <h3>🗺️ Azure region and AZ structure</h3>
+  <div class="diag">
+    <div class="diag-lbl">UK South region — three physically isolated availability zones</div>
+    <svg width="100%" viewBox="0 0 720 240" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>Azure UK South region containing three availability zones each with separate data centres</title>
+      <rect x="10" y="10" width="700" height="220" rx="14" fill="#f8faff" stroke="#bfdbfe" stroke-width="0.8"/>
+      <text x="28" y="32" font-size="11" font-weight="700" fill="#1e3a8a" font-family="system-ui">Region: UK South (London) — one of 60+ Azure regions worldwide</text>
+      <rect x="28" y="44" width="207" height="168" rx="10" fill="#e6f2ff" stroke="#0078d4" stroke-width="0.9"/>
+      <text x="131" y="65" text-anchor="middle" font-size="10" font-weight="700" fill="#005a9e" font-family="system-ui">Availability Zone 1</text>
+      <rect x="40" y="76" width="183" height="36" rx="6" fill="#fff" stroke="#93c5fd" stroke-width="0.6"/>
+      <text x="131" y="98" text-anchor="middle" font-size="10" fill="#1e40af" font-family="system-ui">Data Centre — Slough</text>
+      <rect x="40" y="118" width="183" height="36" rx="6" fill="#fff" stroke="#93c5fd" stroke-width="0.6"/>
+      <text x="131" y="140" text-anchor="middle" font-size="10" fill="#1e40af" font-family="system-ui">Your VM / App (Primary)</text>
+      <text x="131" y="198" text-anchor="middle" font-size="9" fill="#0078d4" font-family="system-ui">Independent power + cooling</text>
+      <rect x="256" y="44" width="207" height="168" rx="10" fill="#e6f2ff" stroke="#0078d4" stroke-width="0.9"/>
+      <text x="359" y="65" text-anchor="middle" font-size="10" font-weight="700" fill="#005a9e" font-family="system-ui">Availability Zone 2</text>
+      <rect x="268" y="76" width="183" height="36" rx="6" fill="#fff" stroke="#93c5fd" stroke-width="0.6"/>
+      <text x="359" y="98" text-anchor="middle" font-size="10" fill="#1e40af" font-family="system-ui">Data Centre — Reading</text>
+      <rect x="268" y="118" width="183" height="36" rx="6" fill="#fff" stroke="#93c5fd" stroke-width="0.6"/>
+      <text x="359" y="140" text-anchor="middle" font-size="10" fill="#1e40af" font-family="system-ui">Replica (auto-failover)</text>
+      <text x="359" y="198" text-anchor="middle" font-size="9" fill="#0078d4" font-family="system-ui">Independent power + cooling</text>
+      <rect x="484" y="44" width="207" height="168" rx="10" fill="#e6f2ff" stroke="#0078d4" stroke-width="0.9"/>
+      <text x="587" y="65" text-anchor="middle" font-size="10" font-weight="700" fill="#005a9e" font-family="system-ui">Availability Zone 3</text>
+      <rect x="496" y="76" width="183" height="36" rx="6" fill="#fff" stroke="#93c5fd" stroke-width="0.6"/>
+      <text x="587" y="98" text-anchor="middle" font-size="10" fill="#1e40af" font-family="system-ui">Data Centre — London</text>
+      <rect x="496" y="118" width="183" height="36" rx="6" fill="#fff" stroke="#93c5fd" stroke-width="0.6"/>
+      <text x="587" y="140" text-anchor="middle" font-size="10" fill="#1e40af" font-family="system-ui">Second Replica</text>
+      <text x="587" y="198" text-anchor="middle" font-size="9" fill="#0078d4" font-family="system-ui">Independent power + cooling</text>
+      <text x="236" y="228" text-anchor="middle" font-size="9" fill="#0078d4" font-family="system-ui">sync</text>
+      <text x="464" y="228" text-anchor="middle" font-size="9" fill="#0078d4" font-family="system-ui">sync</text>
+    </svg>
+  </div>
+
+  <h3>🔄 AWS → Azure direct mapping (your cheat sheet)</h3>
+  <div style="overflow-x:auto;margin:12px 0;border-radius:var(--rl);overflow:hidden;border:1px solid var(--border);box-shadow:var(--sh)">
+    <table class="map-table">
+      <thead><tr><th>Category</th><th>AWS (you know)</th><th>Azure (learning)</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Virtual servers</td><td>EC2</td><td>Azure Virtual Machines</td><td>On-demand VMs in the cloud</td></tr>
+        <tr style="background:#fafaf8"><td>Containers (serverless)</td><td>ECS / Fargate</td><td>Azure Container Apps</td><td>Run containers without managing servers</td></tr>
+        <tr><td>Kubernetes</td><td>EKS</td><td>AKS</td><td>Managed Kubernetes cluster</td></tr>
+        <tr style="background:#fafaf8"><td>Web app hosting</td><td>Elastic Beanstalk</td><td>Azure App Service</td><td>PaaS — deploy code, Azure runs it</td></tr>
+        <tr><td>Object storage</td><td>S3</td><td>Azure Blob Storage</td><td>Store files, images, backups at any scale</td></tr>
+        <tr style="background:#fafaf8"><td>Relational DB</td><td>RDS</td><td>Azure SQL / PostgreSQL Flex</td><td>Managed relational database service</td></tr>
+        <tr><td>Serverless functions</td><td>Lambda</td><td>Azure Functions</td><td>Event-driven FaaS — pay per execution</td></tr>
+        <tr style="background:#fafaf8"><td>Load balancer (L7)</td><td>ALB</td><td>Application Gateway</td><td>HTTP/S load balancer + WAF</td></tr>
+        <tr><td>CDN / Edge</td><td>CloudFront</td><td>Azure Front Door / CDN</td><td>Global edge caching and routing</td></tr>
+        <tr style="background:#fafaf8"><td>Secrets management</td><td>Secrets Manager</td><td>Azure Key Vault</td><td>Store secrets, certs, encryption keys</td></tr>
+        <tr><td>Identity & access</td><td>IAM</td><td>Entra ID + RBAC</td><td>Who can do what on which resource</td></tr>
+        <tr style="background:#fafaf8"><td>Monitoring & logs</td><td>CloudWatch</td><td>Azure Monitor + App Insights</td><td>Metrics, logs, alerts, distributed traces</td></tr>
+        <tr><td>CI/CD pipelines</td><td>CodePipeline</td><td>Azure DevOps / GitHub Actions</td><td>Build, test, deploy automation</td></tr>
+        <tr style="background:#fafaf8"><td>Infrastructure as Code</td><td>CloudFormation</td><td>Bicep / ARM / Terraform</td><td>Define infrastructure in code</td></tr>
+        <tr><td>Private networking</td><td>VPC</td><td>Azure Virtual Network (VNet)</td><td>Isolated private network in cloud</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ══════════ S5 CORE SERVICES ══════════ -->
+<section id="s5">
+  <div class="sec-eyebrow"><span style="background:var(--az-bg);color:var(--az-d)">Part 2 · 44–54 min</span></div>
+  <div class="sec-title">Core Azure services — the ones you'll use every single day</div>
+  <div class="sec-sub">Azure has 200+ services. These are the 9 you will encounter on every real project. For each: what it is, when you use it, and a concrete real-world example you can visualise.</div>
+
+  <div class="az-svc">
+    <div class="az-svc-icon" style="background:var(--az-bg)">🖥️</div>
+    <div>
+      <div class="az-svc-name">Azure Virtual Machines</div>
+      <div class="az-svc-cat" style="color:var(--az)">IaaS · Compute</div>
+      <div class="az-svc-desc">On-demand virtual servers. Pick size, OS, and region — Azure provisions the hardware. Pay per second. <strong>Key sizes:</strong> B-series (burstable, cheapest — dev/test), D-series (general purpose — most common production choice), E-series (memory-optimised — databases). A B2s (2 vCPU, 4 GB RAM) costs ~£25/month.<br><br><strong>Real example:</strong> Your team's Jenkins CI build agent. A dev environment VM you can spin up in 3 minutes and destroy when you're done. A Windows Server running a legacy finance app being migrated from your old data centre.</div>
+      <div class="az-svc-aws">AWS equivalent: EC2 instances — same concept, different console</div>
+    </div>
+  </div>
+
+  <div class="az-svc">
+    <div class="az-svc-icon" style="background:var(--green-bg)">🌐</div>
+    <div>
+      <div class="az-svc-name">Azure App Service</div>
+      <div class="az-svc-cat" style="color:var(--green)">PaaS · Web Hosting</div>
+      <div class="az-svc-desc">Fully managed web app hosting. Deploy code (Node.js, Python, Java, .NET, PHP, Ruby) — Azure handles servers, OS patching, scaling, SSL certificates, and custom domains. Zero infrastructure management. Auto-scales based on CPU, HTTP queue depth, or a schedule.<br><br><strong>Real example:</strong> In the next session, you will deploy the retail app's API to App Service in under 10 minutes with a single <code>az webapp up</code> command. No Docker, no ECS task definitions. Just push code, it runs.</div>
+      <div class="az-svc-aws">AWS equivalent: Elastic Beanstalk / App Runner</div>
+    </div>
+  </div>
+
+  <div class="az-svc">
+    <div class="az-svc-icon" style="background:var(--az-bg)">☸️</div>
+    <div>
+      <div class="az-svc-name">Azure Kubernetes Service (AKS)</div>
+      <div class="az-svc-cat" style="color:var(--az)">PaaS · Containers</div>
+      <div class="az-svc-desc">Managed Kubernetes. Azure runs the control plane for free — you pay only for worker nodes. Standard Kubernetes YAML manifests, Helm charts, and kubectl work unchanged. Azure handles control plane upgrades, patches, and HA. Integrates natively with Azure Container Registry, Key Vault, and Azure Monitor.<br><br><strong>Real example:</strong> The retail app's EKS deployment on AWS maps directly to AKS. Same Kubernetes manifests. Different cluster endpoint. <code>kubectl apply -f deployment.yaml</code> works identically.</div>
+      <div class="az-svc-aws">AWS equivalent: EKS — identical Kubernetes concepts, Azure-managed control plane</div>
+    </div>
+  </div>
+
+  <div class="az-svc">
+    <div class="az-svc-icon" style="background:var(--teal-bg)">📦</div>
+    <div>
+      <div class="az-svc-name">Azure Blob Storage</div>
+      <div class="az-svc-cat" style="color:var(--teal)">PaaS · Object Storage</div>
+      <div class="az-svc-desc">Massively scalable object storage for any file type. Organised as <strong>Storage Account → Containers → Blobs</strong>. Access via HTTPS, SDK, or Azure CLI. Three access tiers: <strong>Hot</strong> (frequent access), <strong>Cool</strong> (~50% cheaper, infrequent), <strong>Archive</strong> (very cheap, hours to retrieve). Lifecycle policies automatically tier data down to save cost.<br><br><strong>Real example:</strong> Terraform remote state lives in Blob Storage (same role as S3 backend). Product images served from Blob Storage via Azure CDN. Application logs shipped here for long-term retention at pennies per GB.</div>
+      <div class="az-svc-aws">AWS equivalent: S3 — same concept, Storage Account = S3 bucket namespace</div>
+    </div>
+  </div>
+
+  <div class="az-svc">
+    <div class="az-svc-icon" style="background:var(--purple-bg)">🗄️</div>
+    <div>
+      <div class="az-svc-name">Azure Database for PostgreSQL / MySQL Flexible Server</div>
+      <div class="az-svc-cat" style="color:var(--purple)">PaaS · Managed Database</div>
+      <div class="az-svc-desc">Fully managed relational databases. Azure handles: automated backups (point-in-time restore up to 35 days), high-availability standby replica, automatic OS and engine patching, performance recommendations, built-in threat detection. You just connect with a standard connection string and write SQL.<br><br><strong>Real example:</strong> The retail app's catalog and orders databases (MySQL on AWS RDS) → Azure Database for MySQL Flexible Server. Same SQL, same connection string format (<code>host=xxx.mysql.database.azure.com</code>), zero changes to application code.</div>
+      <div class="az-svc-aws">AWS equivalent: RDS — same managed database concept</div>
+    </div>
+  </div>
+
+  <div class="az-svc">
+    <div class="az-svc-icon" style="background:var(--amber-bg)">⚡</div>
+    <div>
+      <div class="az-svc-name">Azure Functions</div>
+      <div class="az-svc-cat" style="color:var(--amber)">FaaS · Serverless</div>
+      <div class="az-svc-desc">Event-driven serverless compute. Write a function, attach a trigger — it runs when triggered and you pay per execution (first 1 million free/month). <strong>Triggers:</strong> HTTP request, Timer (cron: "run at 2am every Sunday"), Blob Storage upload, Service Bus queue message, Event Grid event, database change.<br><br><strong>Real example:</strong> When a merchant uploads a product image to Blob Storage → Azure Function auto-triggers, resizes to thumbnail (100px), saves back to storage. No server. No container. No scheduler. Just code that runs when needed.</div>
+      <div class="az-svc-aws">AWS equivalent: Lambda — identical event-driven model</div>
+    </div>
+  </div>
+
+  <div class="az-svc">
+    <div class="az-svc-icon" style="background:var(--green-bg)">🔑</div>
+    <div>
+      <div class="az-svc-name">Azure Key Vault</div>
+      <div class="az-svc-cat" style="color:var(--green)">Security · Secrets</div>
+      <div class="az-svc-desc">Secure store for secrets, certificates, and encryption keys. Three object types: <strong>Secrets</strong> (passwords, connection strings), <strong>Keys</strong> (cryptographic keys), <strong>Certificates</strong> (TLS/SSL with auto-renewal). Full audit log. Access via Managed Identity — your app reads secrets without storing any credentials.<br><br><strong>Real example:</strong> App Service reads the database password from Key Vault at startup using Managed Identity. No password in source code, no password in environment variables, no password in Docker image. The password can be rotated in Key Vault without any code change or redeployment.</div>
+      <div class="az-svc-aws">AWS equivalent: Secrets Manager + KMS combined</div>
+    </div>
+  </div>
+
+  <div class="az-svc">
+    <div class="az-svc-icon" style="background:var(--az-bg)">📊</div>
+    <div>
+      <div class="az-svc-name">Azure Monitor + Application Insights</div>
+      <div class="az-svc-cat" style="color:var(--az)">Observability</div>
+      <div class="az-svc-desc"><strong>Azure Monitor</strong> collects metrics and logs from all Azure resources automatically. <strong>Application Insights</strong> is the APM — add the SDK to your app code and get: request rate, failure rate, p99 latency, dependency tracking (DB calls, HTTP calls), distributed traces, live metrics, and user behaviour analytics. All searchable with KQL (Kusto Query Language).<br><br><strong>Real example:</strong> Set an alert rule — "If HTTP 5xx error rate exceeds 1% for 5 minutes, send a Slack message and auto-scale the App Service plan." This replaces the Prometheus + Grafana stack you use on EKS for the retail app.</div>
+      <div class="az-svc-aws">AWS equivalent: CloudWatch + X-Ray + Container Insights</div>
+    </div>
+  </div>
+
+  <div class="az-svc">
+    <div class="az-svc-icon" style="background:var(--purple-bg)">🚀</div>
+    <div>
+      <div class="az-svc-name">Azure DevOps / GitHub Actions</div>
+      <div class="az-svc-cat" style="color:var(--purple)">DevOps · CI/CD</div>
+      <div class="az-svc-desc"><strong>Azure DevOps</strong> is Microsoft's all-in-one platform: Boards (Jira-like ticketing), Repos (Git), Pipelines (CI/CD with YAML), Artifacts (package registry), Test Plans. Widely used in enterprise.<br><br><strong>GitHub Actions</strong> — Microsoft owns GitHub. The same pipeline YAML you already use for the retail app works with Azure. Swap the deploy step from <code>aws ecs update-service</code> to <code>az webapp deploy</code> or <code>az aks update</code> — the rest is identical.<br><br><strong>Real example:</strong> On push to main → GitHub Actions builds Docker image → pushes to Azure Container Registry → deploys to AKS. 3 steps. Same structure as your AWS pipeline.</div>
+      <div class="az-svc-aws">AWS equivalent: CodePipeline + CodeBuild (or GitHub Actions — identical)</div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ══════════ S6 ACCOUNT SETUP ══════════ -->
+<section id="s6">
+  <div class="sec-eyebrow"><span style="background:var(--az-bg);color:var(--az-d)">Part 2 · 54–60 min</span></div>
+  <div class="sec-title">Azure account setup — do this before the next session</div>
+  <div class="sec-sub">Get your Azure environment ready so next session you can immediately start creating resources. Microsoft offers a free account with $200 credit for 30 days and 55+ always-free services — more than enough to learn and experiment.</div>
+
+  <div class="callout c-gr">
+    <div class="co-icon">🎁</div>
+    <div class="co-body"><strong>Azure Free Account includes:</strong> $200 credit (12 months) for paid services, <strong>always free</strong> — Azure Functions (1M executions/month), Azure Blob Storage (5 GB), Azure SQL Database (100,000 vCore seconds/month), App Service (10 apps), Azure Kubernetes Service (free control plane), Azure Monitor (basic metrics). No surprise charges — set a spending limit.</div>
+  </div>
+
+  <div style="margin-top:1rem">
+    <div class="setup-step">
+      <div class="ss-num">1</div>
+      <div>
+        <div class="ss-title">Create your free Azure account</div>
+        <div class="ss-desc">Go to <strong>azure.microsoft.com/free</strong>. Click "Start free". Sign in with a Microsoft account (or create one). Provide a phone number for verification and a credit card (for identity only — you won't be charged on free tier). Select UK South as your default region.</div>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="ss-num">2</div>
+      <div>
+        <div class="ss-title">Explore the Azure Portal</div>
+        <div class="ss-desc">Go to <strong>portal.azure.com</strong>. This is your control centre — the equivalent of the AWS Console. Key areas to find: <strong>Home</strong> (recent resources), <strong>All Resources</strong> (everything you've created), <strong>Resource Groups</strong> (project containers), <strong>Subscriptions</strong> (billing), <strong>Cost Management</strong> (spending monitor), <strong>Azure Cloud Shell</strong> (browser terminal — no local install needed).</div>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="ss-num">3</div>
+      <div>
+        <div class="ss-title">Install Azure CLI locally</div>
+        <div class="ss-desc">The Azure CLI (<code>az</code>) is your command-line tool — the equivalent of the AWS CLI. Used for scripting, CI/CD pipelines, and faster resource management than the portal.</div>
+        <div class="ss-cmd">
+<span class="cm"># macOS</span>
+<span class="g">$</span> <span>brew install azure-cli</span>
+
+<span class="cm"># Ubuntu / Debian Linux</span>
+<span class="g">$</span> <span>curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash</span>
+
+<span class="cm"># Windows (PowerShell)</span>
+<span class="bl">PS></span> <span>winget install Microsoft.AzureCLI</span>
+
+<span class="cm"># Verify install</span>
+<span class="g">$</span> <span>az --version</span>
+<span style="color:#86efac">azure-cli  2.61.0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="ss-num">4</div>
+      <div>
+        <div class="ss-title">Log in and explore via CLI</div>
+        <div class="ss-desc">Authenticate the CLI with your Azure account. This opens a browser window for login — same Entra ID authentication you use in the portal.</div>
+        <div class="ss-cmd">
+<span class="cm"># Login — opens browser for authentication</span>
+<span class="g">$</span> <span>az login</span>
+<span style="color:#86efac">Subscription ID: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx</span>
+<span style="color:#86efac">Subscription Name: Free Trial</span>
+
+<span class="cm"># See your subscription details</span>
+<span class="g">$</span> <span>az account show --output table</span>
+<span style="color:#86efac">Name          CloudName    State
+Free Trial    AzureCloud   Enabled</span>
+
+<span class="cm"># Create your first resource group</span>
+<span class="g">$</span> <span>az group create --name rg-learning --location uksouth</span>
+<span style="color:#86efac">{"id": "/subscriptions/.../resourceGroups/rg-learning", "location": "uksouth", "name": "rg-learning"}</span>
+
+<span class="cm"># List resource groups (verify it was created)</span>
+<span class="g">$</span> <span>az group list --output table</span>
+<span style="color:#86efac">Name           Location    ProvisioningState
+rg-learning    uksouth     Succeeded</span>
+
+<span class="cm"># Clean up when done — deletes everything inside the group</span>
+<span class="cm"># az group delete --name rg-learning --yes --no-wait</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="ss-num">5</div>
+      <div>
+        <div class="ss-title">Set up a spending alert — do this now, not later</div>
+        <div class="ss-desc">Never skip this step. Even on a free account, it's good practice. Go to <strong>portal.azure.com → Cost Management → Budgets → Add</strong>. Set a monthly budget of £20. Add an alert at 80% threshold to your email. You will get a warning email before you spend a penny over your intended amount.</div>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="ss-num">6</div>
+      <div>
+        <div class="ss-title">Try the Azure Cloud Shell (no local install needed)</div>
+        <div class="ss-desc">If you don't want to install the CLI locally, use the built-in browser terminal. In <strong>portal.azure.com</strong>, click the <code>&gt;_</code> icon in the top bar. Choose Bash. This gives you a full Azure CLI and terminal in your browser — <code>az</code>, <code>kubectl</code>, <code>terraform</code>, and more are pre-installed. Uses a small Blob Storage file share for persistence.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout c-rd">
+    <div class="co-icon">⚠️</div>
+    <div class="co-body"><strong>One rule for cloud learning: always clean up resources when you're done.</strong> Delete the resource group when you finish each session. <code>az group delete --name rg-learning --yes</code> removes everything inside — VMs, databases, storage — stopping all charges instantly. Forgetting to do this is how people get surprise bills.</div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- ══════════ S7 QUIZ ══════════ -->
+<section id="s7">
+  <div class="sec-eyebrow"><span style="background:var(--az-bg);color:var(--az-d)">Wrap-up · 58–60 min</span></div>
+  <div class="sec-title">Quiz — test your understanding</div>
+  <div class="sec-sub">Five questions covering today's session. These are the kinds of questions you'll face in the AZ-900 Azure Fundamentals exam and in cloud engineering interviews.</div>
+
+  <div class="quiz">
+    <div class="quiz-q"><span class="qn">Q1</span>Your company has a 300-person CRM application it uses but did not build — it was purchased from a vendor who hosts and maintains it. What cloud service model is this?</div>
+    <div class="quiz-opts">
+      <button class="qo" onclick="doQ(this,0,2,0)"><span class="ql">A</span>IaaS — the vendor is providing you with virtual machines</button>
+      <button class="qo" onclick="doQ(this,1,2,0)"><span class="ql">B</span>PaaS — you're deploying your code on the vendor's platform</button>
+      <button class="qo" onclick="doQ(this,2,2,0)"><span class="ql">C</span>SaaS — the vendor manages everything, you only configure and use it</button>
+      <button class="qo" onclick="doQ(this,3,2,0)"><span class="ql">D</span>FaaS — it charges per user session</button>
+    </div>
+    <div class="qexp" id="qe0"><strong>C — SaaS.</strong> You don't manage the application code, the runtime, the OS, or the hardware. The vendor manages everything — you just configure and use the software. Classic SaaS examples: Salesforce (CRM), Microsoft 365, Slack, GitHub. You are a consumer, not an operator, of the software stack.</div>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-q"><span class="qn">Q2</span>Your food delivery startup's app traffic spikes 50× during dinner time every evening. Which cloud characteristic allows you to handle this automatically and cost-efficiently?</div>
+    <div class="quiz-opts">
+      <button class="qo" onclick="doQ(this,0,1,1)"><span class="ql">A</span>High Availability — deploying across multiple availability zones</button>
+      <button class="qo" onclick="doQ(this,1,1,1)"><span class="ql">B</span>Elasticity — automatically scaling out at peak and scaling in when traffic drops, paying only for what you use</button>
+      <button class="qo" onclick="doQ(this,2,1,1)"><span class="ql">C</span>Geo-redundancy — deploying across multiple regions</button>
+      <button class="qo" onclick="doQ(this,3,1,1)"><span class="ql">D</span>Durability — ensuring data is not lost during traffic spikes</button>
+    </div>
+    <div class="qexp" id="qe1"><strong>B — Elasticity.</strong> Scalability means you can scale to handle more load. Elasticity means you scale automatically in response to demand AND scale back down when demand drops — paying only for the resources used during the spike. This is one of the defining advantages of cloud over on-premises infrastructure where you had to buy hardware for peak capacity and pay for it 24/7.</div>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-q"><span class="qn">Q3</span>You're deploying the retail app's Node.js API to Azure. You want to focus entirely on your application code and not manage the OS, patches, or server configuration. Which Azure service is the best fit?</div>
+    <div class="quiz-opts">
+      <button class="qo" onclick="doQ(this,0,2,2)"><span class="ql">A</span>Azure Virtual Machine — full control of the OS</button>
+      <button class="qo" onclick="doQ(this,1,2,2)"><span class="ql">B</span>Azure Functions — event-driven serverless execution</button>
+      <button class="qo" onclick="doQ(this,2,2,2)"><span class="ql">C</span>Azure App Service — PaaS, you deploy code, Azure handles everything else</button>
+      <button class="qo" onclick="doQ(this,3,2,2)"><span class="ql">D</span>Azure Blob Storage — for hosting static websites</button>
+    </div>
+    <div class="qexp" id="qe2"><strong>C — Azure App Service.</strong> This is PaaS — you push your Node.js code, Azure handles the server, OS patching, runtime, and auto-scaling. You have zero infrastructure to manage. Azure VMs (IaaS) give full control but require you to manage the OS. Azure Functions (FaaS) is event-driven — suited for short-lived event handlers, not a persistent API. App Service is the right fit for a traditional web API.</div>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-q"><span class="qn">Q4</span>Your application stores the database password in an environment variable inside the Docker image. A security review flags this as a critical risk. What is the correct Azure solution?</div>
+    <div class="quiz-opts">
+      <button class="qo" onclick="doQ(this,0,1,3)"><span class="ql">A</span>Encrypt the password before storing it in the environment variable</button>
+      <button class="qo" onclick="doQ(this,1,1,3)"><span class="ql">B</span>Store the password in Azure Key Vault and have the app retrieve it at runtime using Managed Identity — no password anywhere in the code or container image</button>
+      <button class="qo" onclick="doQ(this,2,1,3)"><span class="ql">C</span>Put the password in a private GitHub repository that only the deployment pipeline can access</button>
+      <button class="qo" onclick="doQ(this,3,1,3)"><span class="ql">D</span>Use a stronger password and document it in the team wiki</button>
+    </div>
+    <div class="qexp" id="qe3"><strong>B — Azure Key Vault with Managed Identity.</strong> Key Vault stores the secret securely with full audit logging. Managed Identity lets the app authenticate to Key Vault without any credentials — Azure handles the identity automatically. No password appears anywhere: not in source code, not in the Docker image, not in environment variables, not in CI/CD pipeline secrets. This is the production-grade, industry-standard approach for secrets management on Azure.</div>
+  </div>
+
+  <div class="quiz">
+    <div class="quiz-q"><span class="qn">Q5</span>You create a VM, a database, and a storage account for a dev project in Azure. The project is finished. What is the fastest and safest way to remove all resources and ensure no further charges?</div>
+    <div class="quiz-opts">
+      <button class="qo" onclick="doQ(this,0,2,4)"><span class="ql">A</span>Stop each VM individually — stopped VMs don't incur compute charges</button>
+      <button class="qo" onclick="doQ(this,1,2,4)"><span class="ql">B</span>Delete each resource individually from the Azure portal</button>
+      <button class="qo" onclick="doQ(this,2,2,4)"><span class="ql">C</span>Delete the Resource Group — this deletes all resources inside it in one operation and guarantees nothing is left behind</button>
+      <button class="qo" onclick="doQ(this,3,2,4)"><span class="ql">D</span>Cancel the Azure subscription to stop all charges</button>
+    </div>
+    <div class="qexp" id="qe4"><strong>C — Delete the Resource Group.</strong> This is why you always put related resources in one resource group. A single <code>az group delete --name rg-learning --yes</code> command removes the VM, database, storage account, and all associated networking — guaranteeing nothing is orphaned. Option A is wrong because stopped VMs still charge for disk storage. Option D is drastic and removes your entire Azure account. Resource group deletion is the clean, professional way to tear down a project environment.</div>
+  </div>
+
+  <!-- SESSION SUMMARY -->
+  <div style="background:var(--slate);border-radius:var(--rl);padding:1.5rem;margin-top:1.75rem">
+    <div style="font-family:var(--display);font-size:18px;font-weight:800;color:#f1f5f9;margin-bottom:12px">✅ Session 1 complete — what you now know</div>
+    <div class="g2">
+      <div style="font-size:13px;color:#94a3b8;line-height:1.85">
+        <div style="color:var(--az-l);font-weight:600;margin-bottom:4px">Cloud Foundations</div>
+        Why cloud exists — the problem it solves<br>
+        The 6 advantages of cloud over on-premises<br>
+        IaaS, PaaS, SaaS, FaaS — with pizza analogies<br>
+        12 core cloud terms: region, AZ, VNet, RBAC, elasticity…
+      </div>
+      <div style="font-size:13px;color:#94a3b8;line-height:1.85">
+        <div style="color:var(--az-l);font-weight:600;margin-bottom:4px">Azure Specifically</div>
+        AWS → Azure direct service mapping<br>
+        UK South region and AZ structure<br>
+        9 core Azure services you'll use every day<br>
+        Free account created, CLI installed, resource group created
+      </div>
+    </div>
+    <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #334155">
+      <div style="font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:6px">🎯 Before the next session — do these</div>
+      <div style="font-size:13px;color:#94a3b8;line-height:1.9">
+        1 · Create your Azure free account at azure.microsoft.com/free<br>
+        2 · Install the Azure CLI and run <code style="background:#1e293b;color:#60b4ff">az login</code><br>
+        3 · Create a resource group: <code style="background:#1e293b;color:#60b4ff">az group create --name rg-learning --location uksouth</code><br>
+        4 · Explore portal.azure.com for 20 minutes — click around, see where things live<br>
+        5 · Set a £20/month budget alert in Cost Management
+      </div>
+    </div>
+    <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #334155;font-size:13px;color:#94a3b8">
+      <strong style="color:#e2e8f0">Session 2 preview:</strong> Deploy a real web app to Azure App Service from the command line. Connect it to Azure SQL Database. Secure it with Key Vault and Managed Identity. Monitor it with Application Insights. Everything hands-on.
+    </div>
+  </div>
+</section>
+
+</div><!-- cmax -->
+</div><!-- main-pad -->
+</div><!-- main -->
+</div><!-- layout -->
+
+<script>
+/* ── PROGRESS + SIDEBAR ACTIVE ── */
+const SECS=['s1','s2','s3','s4','s5','s6','s7'];
+const visited=new Set();
+const psRow=document.getElementById('ps-row');
+SECS.forEach((id,i)=>{
+  const d=document.createElement('div');d.className='ps';d.title='Section '+(i+1);
+  d.onclick=()=>document.getElementById(id).scrollIntoView({behavior:'smooth'});
+  psRow.appendChild(d);
+});
+function updateNav(){
+  let cur=SECS[0];
+  SECS.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<150)cur=id;});
+  visited.add(cur);
+  document.querySelectorAll('.sb-item').forEach(a=>{
+    const h=(a.getAttribute('href')||'').replace('#','');
+    a.classList.toggle('active',h===cur);
+  });
+  const dots=psRow.querySelectorAll('.ps');
+  dots.forEach((d,i)=>{
+    d.classList.toggle('active',SECS[i]===cur);
+    d.classList.toggle('done',visited.has(SECS[i])&&SECS[i]!==cur);
+  });
+  document.querySelectorAll('.mob-tab').forEach((t,i)=>t.classList.toggle('active',SECS[i]===cur));
+  const pct=Math.round(visited.size/SECS.length*100);
+  document.getElementById('pct').textContent=pct+'%';
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('ps-info').textContent=visited.size+' of '+SECS.length+' sections visited';
+}
+window.addEventListener('scroll',updateNav);
+visited.add('s1');updateNav();
+
+/* ── SESSION TIMER ── */
+let timerInterval=null,elapsed=0,running=false;
+function fmt(s){const m=Math.floor(s/60);const sc=s%60;return String(m).padStart(2,'0')+':'+String(sc).padStart(2,'0');}
+function tick(){elapsed++;const t=fmt(elapsed);document.getElementById('clock').textContent=t;document.getElementById('timer-sb').textContent='⏱ '+t;if(elapsed>=3600){clearInterval(timerInterval);running=false;}}
+function toggleTimer(){if(running){clearInterval(timerInterval);running=false;}else{timerInterval=setInterval(tick,1000);running=true;}}
+function resetTimer(){clearInterval(timerInterval);running=false;elapsed=0;document.getElementById('clock').textContent='00:00';document.getElementById('timer-sb').textContent='⏱ 00:00';}
+
+/* ── QUIZ ── */
+function doQ(btn,chose,correct,qi){
+  const wrap=btn.closest('.quiz');
+  wrap.querySelectorAll('.qo').forEach(o=>o.disabled=true);
+  btn.classList.add(chose===correct?'correct':'wrong');
+  if(chose!==correct)wrap.querySelectorAll('.qo')[correct].classList.add('correct');
+  document.getElementById('qe'+qi).style.display='block';
+}
+</script>
+</body>
+</html>
